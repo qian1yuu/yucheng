@@ -5,9 +5,18 @@
 
 var API_BASE = 'http://106.52.83.116';
 
-/* 通用 fetch：后端返回 { code:200, data:... } */
+/* 通用 fetch：后端返回 { code:200, data:... }
+ * HTTPS 网页不能直接请求 HTTP 接口（混合内容拦截），
+ * 这里用公共 CORS 代理把 HTTP 接口转成 HTTPS。
+ * 等 CVM 配好 HTTPS 后，把 USE_PROXY 改成 false 即可直连。 */
+var USE_PROXY = true;
+
 function apiGet(path) {
-  return fetch(API_BASE + path)
+  var target = API_BASE + path;
+  var url = USE_PROXY
+    ? 'https://api.allorigins.win/raw?url=' + encodeURIComponent(target)
+    : target;
+  return fetch(url)
     .then(function (res) { return res.json(); })
     .then(function (json) {
       if (json && json.code === 200) return json.data;
